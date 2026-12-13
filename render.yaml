@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: saas-sync-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn saas_sync.web:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GITHUB_TOKEN
+        sync: false  # Render asks you for the value when you create the service
