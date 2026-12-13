@@ -1,5 +1,7 @@
 # saas-sync: a GitHub → SQLite/Postgres data connector
 
+**[Live demo](https://saas-sync-connector.vercel.app/)**: run a real sync in your browser.
+
 A small ELT connector that pulls data from a SaaS REST API (GitHub) and loads it
 into a relational database. It's built the way a production connector has to be:
 it handles auth, pagination, rate limits, retries, incremental sync, idempotent
@@ -63,7 +65,7 @@ Second run: each stream fetches only records at or after its saved cursor
 
 ## Live demo
 
-**Live demo:** _add your deployed URL here_
+**Live demo:** https://saas-sync-connector.vercel.app/
 
 The web demo ([`web.py`](saas_sync/web.py)) lets anyone enter up to 3 public
 repos and runs a real sync into a temporary SQLite database. It then runs the
@@ -109,7 +111,7 @@ with `{"repos": ["owner/name"], "streams": ["issues"], "days": 30}`.
 pytest -v
 ```
 
-The 68 tests mock HTTP with `responses`, so they run offline in under a second.
+The 78 tests mock HTTP with `responses`, so they run offline in under a second.
 They cover auth headers, backoff timing, rate-limit waits, 401/403/404/409
 handling, pagination, every stream's transform and incremental logic, upsert
 idempotency, failure isolation, record caps, the CLI and the web API. The Postgres test runs when
