@@ -15,8 +15,8 @@ import threading
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
 from . import __version__, github
@@ -87,6 +87,16 @@ def _samples(db_path: str, streams: list[str]) -> dict[str, Any]:
         return out
     finally:
         conn.close()
+
+
+@app.exception_handler(404)
+async def not_found(request: Request, exc: Exception) -> JSONResponse:
+    # Report the path the app actually received: makes hosting/routing issues obvious.
+    return JSONResponse(
+        {"detail": getattr(exc, "detail", "Not Found"), "path": request.url.path,
+         "root_path": request.scope.get("root_path", "")},
+        status_code=404,
+    )
 
 
 @app.get("/", response_class=HTMLResponse)
