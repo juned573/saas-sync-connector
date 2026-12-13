@@ -30,6 +30,23 @@ def test_routes_work_with_or_without_function_prefix(entry, prefix):
     assert "Run live sync" in client.get(prefix or "/").text
 
 
+@pytest.mark.parametrize("encoded", ["api/health", "api%2Fhealth"])
+def test_original_path_restored_from_rewrite_param(entry, encoded):
+    # What Vercel sends after the rewrite: the function path plus ?__path=<original>
+    client = TestClient(entry.app)
+    res = client.get(f"/api/index?__path={encoded}")
+    assert res.json()["status"] == "ok"
+
+
+def test_rewrite_param_for_home_page(entry):
+    assert "Run live sync" in TestClient(entry.app).get("/api/index?__path=").text
+
+
+def test_rewrite_param_works_for_post_and_keeps_other_query(entry):
+    res = TestClient(entry.app).post("/api/index?__path=api/sync&x=1", json={"repos": []})
+    assert res.status_code == 422  # reached the sync endpoint's validation
+
+
 def test_mismatched_root_path_is_ignored(entry):
     client = TestClient(entry.app, root_path="/somewhere/else")
     assert client.get("/api/health").status_code == 200
